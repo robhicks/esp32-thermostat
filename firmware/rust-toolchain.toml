@@ -1,0 +1,6 @@
+[toolchain]
+# Pinned: nightly from 2026-11 onward builds std against libc 0.2.191, whose espidf
+# `stat` uses st_mtim while std's espidf code still reads st_mtime (E0609 in std).
+# Move forward once std is fixed upstream.
+channel = "nightly-2026-09-15"
+components = ["rust-src", "clippy"]

@@ -1,0 +1,10 @@
+target/
+firmware/cfg.toml
+firmware/.embuild/
+*.stl
+hardware/pcb/*-backups/
+hardware/pcb/fp-info-cache
+hardware/pcb/*.kicad_prl
+hardware/pcb/~*.lck
+hardware/pcb/production/
+__pycache__/

@@ -1,0 +1,17 @@
+(version 1)
+
+# Board Setup's minimum hole clearance is lowered to 0.15 mm only so the rule
+# below can relax it for J1. This rule puts every other hole back at 0.25 mm.
+(rule "Hole clearance"
+  (constraint hole_clearance (min 0.25)))
+
+# The GCT USB4105 footprint's plastic locating pegs sit 0.19 mm from its own
+# shield/GND pads by design. Relax hole clearance for that one part only.
+(rule "USB-C locating pegs"
+  (condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+  (constraint hole_clearance (min 0.15)))
+
+# 24VAC nets: keep extra clearance to everything else, including the GND pour.
+(rule "HVAC clearance"
+  (condition "A.NetClass == 'HVAC' && B.Net != A.Net")
+  (constraint clearance (min 0.4)))

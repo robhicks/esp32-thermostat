@@ -1,0 +1,10 @@
+# Copy to cfg.toml (gitignored). Baked into the firmware at build time.
+# One image serves all units: each derives its MQTT id from its MAC address.
+[firmware]
+wifi_ssid = "your-iot-ssid"
+wifi_psk = "changeme"
+mqtt_url = "mqtt://homeassistant.local:1883"
+mqtt_user = "thermostat"
+mqtt_pass = "changeme"
+# XIAO ESP32-C6 only: true selects the U.FL connector instead of the onboard antenna.
+external_antenna = false

@@ -1,0 +1,19 @@
+# Rust std needs a bigger main task stack.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=8192
+
+# Flash layout: two 1.7 MB OTA slots, no factory app (XIAO ESP32-C6 has 4 MB flash).
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_TWO_OTA_LARGE=y
+
+# Roll back a new image that never reaches the MQTT broker.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# A hung control loop must reset the chip (GPIOs reset -> all relays open).
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+
+# HTTPS for OTA downloads.
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
