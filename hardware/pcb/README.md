@@ -13,9 +13,9 @@ Open `thermostat.kicad_pro` in KiCad 10.
 | Done | Left to do |
 |---|---|
 | Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | Review the routing in KiCad before ordering (see *Routing* below) |
-| PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | Silkscreen tidy-up (27 cosmetic DRC warnings: reference text overlaps) |
+| PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | |
 | **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 136 stitching vias | Confirm the pin position with the printed `fit_test` (pitch and column spacing are measured; top offset and pin diameter are not) |
-| DRC: 0 errors, 0 unconnected, schematic parity 0 | Fab outputs (Gerbers, BOM and position file for JLCPCB) |
+| DRC: 0 errors, 0 unconnected, schematic parity 0, no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Fab outputs (Gerbers, BOM and position file for JLCPCB) |
 | Net classes and custom rules for the 24VAC nets | |
 
 Renders: `render-top.png`, `render-bottom.png` (the bottom view is mirrored).
@@ -70,6 +70,10 @@ These come from datasheets or distributor listings, and need a check against the
 4. `tools/stitch_gnd.py` ties the F.Cu and B.Cu GND pours together with vias: every cut-off
    F.Cu island first (the bridge's D2-2 and USB-C's GND were on islands), then current-carrying
    GND pads, then a 7 mm grid. Each via sits inside both fills with margin.
+5. `tools/tidy_silk.py` moves reference labels clear of pads, other silk, other parts'
+   courtyards and the board edge, and trims U2's outline, which the library footprint draws past the
+   board edge. KiCad will say U2 doesn't match the library because of that: *Update Footprint from
+   Library* would only put the overhanging lines back.
 
 Freerouting is multi-threaded, so a re-run gives a different board. **From here, the
 `.kicad_pcb` is the source of truth**: edit it in KiCad, don't re-run the scripts over it.

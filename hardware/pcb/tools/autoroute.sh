@@ -1,5 +1,5 @@
 #!/bin/sh
-# Autoroute the board with Freerouting, then hand-route the sensor island and stitch GND.
+# Autoroute the board with Freerouting, hand-route the sensor island, stitch GND, tidy the silkscreen.
 #
 # Run from hardware/pcb on a placed, unrouted board (tools/gen_pcb.py output):
 #   tools/autoroute.sh
@@ -24,6 +24,7 @@ grep -E "Auto-routing stage completed|Optimization stage completed" "$WORK/freer
 $KI tools/ses_import.py thermostat.kicad_pcb "$WORK/out.ses"
 $KI tools/route_sensor.py
 $KI tools/stitch_gnd.py
+$KI tools/tidy_silk.py
 
 flatpak run --command=kicad-cli org.kicad.kicad pcb drc --refill-zones --schematic-parity \
   -o "$WORK/drc.rpt" thermostat.kicad_pcb
