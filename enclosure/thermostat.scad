@@ -13,8 +13,9 @@
 // Coordinates: X right, Y up, Z out of the wall (Z=0 at the wall).
 // Origin in X/Y = center of the UWP terminal body (excluding the top screw tab).
 //
-// Retention: friction ribs inside the shell skirt grip the UWP's side edges,
-// and the shell is screwed to the back plate, so the pins only carry current.
+// Retention: a printed snap collar between the wall and the board / back plate hooks the
+// UWP's top and bottom grooves. The shell's screws pass through the collar's posts, so the
+// collar, board (or back plate) and shell are one unit and the pins only carry current.
 //
 // Print: PETG or ASA, 0.2 mm layers, no supports (all parts are already in print orientation).
 //   shell     - front face down
@@ -26,7 +27,7 @@
 //   openscad -D 'part="shell"' -o shell.stl thermostat.scad
 
 /* [Part] */
-part = "assembly"; // [assembly, shell, backplate, fit_test, assembly_pcb, shell_pcb, collar, snap_test]
+part = "assembly"; // [assembly, shell, backplate, collar_module, fit_test, assembly_pcb, shell_pcb, collar, snap_test]
 
 /* [UWP16 interface] */
 // Measured: plate 55.8 x 55; plate hole columns 45 apart, thermostat pin columns 43.9; plate holes span 35.8 top-to-bottom center;
@@ -73,16 +74,7 @@ pin_hole_extra = 0.1;
 // How far pins project behind the back plate into the sockets (mm)
 pin_reach = 6.9;  // measured on the thermostat
 
-/* [Retention ribs gripping the UWP top and bottom edges] */
-// X centers of the ribs (mm). The same positions are used on the top edge (either side of the
-// screw tab) and the bottom edge (the bottom of the mounting ears). The side edges carry the
-// terminals' release levers, so nothing grips there.
-grip_x = [-18, 18];
-grip_w = 6;
-// Interference with the UWP edge (mm); raise if loose, lower if it won't go on
-grip_interf = 0.1;
-
-/* [Snap collar (PCB build): hooks into the UWP's top and bottom grooves] */
+/* [Snap collar: hooks into the UWP's top and bottom grooves] */
 // X centers and widths of the snap fingers (mm). Top: either side of the screw tab.
 // Bottom: on the groove's side segments.
 snap_top_x = [-20.25, 20.25];
@@ -170,10 +162,6 @@ pcb_sens_top = -39;
 /* [Hidden] */
 $fn = 40;
 assert(uwp_face_z < mount_z, "the UWP plate must fit under the back plate");
-for (x = grip_x) {
-    assert(abs(x) - grip_w / 2 > uwp_tab_w / 2 + 1, "a top grip rib would hit the UWP's screw tab");
-    assert(abs(x) + grip_w / 2 < uwp_body_w / 2 - 4, "a grip rib would land on the UWP's rounded corner");
-}
 eps = 0.01;
 
 // UWP sockets, top to bottom (from the plate labels)
@@ -205,18 +193,6 @@ module slots(n, len, w, pitch) {
         translate([(i - (n - 1) / 2) * pitch, 0]) rrect(w, len, w / 2 - eps);
 }
 
-// Grip ribs: from the skirt's top and bottom walls (interior Y wall_lo / wall_hi) to the UWP's
-// top and bottom edges, with a 1 mm lead-in at the wall end. They stop 0.3 mm short of z_top.
-module grip_ribs(wall_lo, wall_hi, z_top) {
-    for (sy = [-1, 1], x = grip_x)
-        let (y0 = sy * (uwp_body_h / 2 - grip_interf), y1 = sy > 0 ? wall_hi + eps : wall_lo - eps,
-             lo = min(y0, y1), len = abs(y1 - y0))
-            hull() {
-                translate([x - grip_w / 2, lo + (sy > 0 ? 1 : 0), 0]) cube([grip_w, len - 1, eps]);
-                translate([x - grip_w / 2, lo, 1]) cube([grip_w, len, z_top - 1 - 0.3]);
-            }
-}
-
 // ---------------------------------------------------------------- shell
 module shell() {
     difference() {
@@ -229,8 +205,6 @@ module shell() {
             translate([-in_w / 2, sens_top, z_bp_front + 0.3]) cube([in_w, part_t, enc_d - wall - z_bp_front - 0.3 + eps]);
             // Screw bosses: back plate rests on their ends.
             for (p = screw_pos) translate([p[0], p[1], z_bp_front]) cylinder(d = boss_d, h = enc_d - wall - z_bp_front + eps);
-            // Grip ribs on the UWP's top and bottom edges.
-            grip_ribs(in_cy - in_h / 2, in_cy + in_h / 2, z_bp_back);
             // Ledge all round so the back plate seats squarely.
             translate([0, in_cy, z_bp_front])
                 linear_extrude(1.2) difference() { rrect(in_w + eps, in_h + eps, corner_r - wall); rrect(in_w - 3, in_h - 3, corner_r - wall - 1.5); }
@@ -290,11 +264,8 @@ module backplate() {
                 translate([p[0], p[1], z_bp_front - eps]) cylinder(d = 4, h = 2);
         }
         pin_holes();
-        // Countersunk screw holes from the back
-        for (p = screw_pos) {
-            translate([p[0], p[1], -1]) cylinder(d = screw_d, h = 50);
-            translate([p[0], p[1], z_bp_back - eps]) cylinder(d1 = screw_head_d + 0.4, d2 = screw_d, h = (screw_head_d - screw_d) / 2 + 0.2);
-        }
+        // Screw holes: the screws come through the collar's posts behind the plate.
+        for (p = screw_pos) translate([p[0], p[1], -1]) cylinder(d = screw_d, h = 50);
         // Terminal labels engraved on the front face next to each pin
         for (u = used) let (p = sock_xy(u[0], u[1]), lbl = u[0] < 0 ? left_labels[u[1]] : right_labels[u[1]])
             translate([p[0] + u[0] * -4.5, p[1], z_bp_front - 0.6])
@@ -391,7 +362,6 @@ snap_hold_z = uwp_groove_z1 - snap_preload; // where the holding face meets the 
 snap_top = snap_hold_z + snap_clear * tan(snap_angle);
 snap_tip_top = snap_hold_z - snap_reach * tan(snap_angle);
 snap_tip_bot = snap_tip_top - 0.3;
-collar_cb_top = z_pcb_top + 4 - collar_screw_l;  // counterbore floor: leaves 4 mm of thread in the insert
 assert(snap_top < mount_z - 0.2, "the snap fingers would touch the board");
 // The part of the hook inside the UWP edge (u > snap_clear) must fit in the groove.
 assert(snap_tip_bot - snap_reach > uwp_groove_z0, "the hook would not fit in the groove");
@@ -423,26 +393,36 @@ module collar_window() {
     translate([-(uwp_tab_w / 2 + 1), 0]) square([uwp_tab_w + 2, uwp_body_h / 2 + uwp_tab_h + 1]);
 }
 
-module collar(posts = true) {
+// The collar for either build. Defaults are the PCB build's; collar_module() passes the module build's.
+//   size, cy  - shell interior (the collar is fit smaller all round), and its center Y
+//   holes     - screw positions; clamp_z - where the screw heads' clamp ends (front of board / back plate),
+//               used to set the counterbore so collar_screw_l leaves 4 mm of thread in the insert
+module collar(posts = true, size = [pcb_in_w, pcb_in_h], cy = pcb_cy, holes = pcb_holes, clamp_z = z_pcb_top) {
     relief = 1.2;
+    cb_top = clamp_z + 4 - collar_screw_l;
+    assert(!posts || cb_top > collar_z0 + 1, "collar_screw_l is too long for the collar's posts");
     difference() {
         union() {
             translate([0, 0, collar_z0]) linear_extrude(collar_t) difference() {
-                translate([0, pcb_cy]) rrect(pcb_in_w - 2 * fit, pcb_in_h - 2 * fit, corner_r - wall - fit);
+                translate([0, cy]) rrect(size[0] - 2 * fit, size[1] - 2 * fit, corner_r - wall - fit);
                 collar_window();
             }
-            if (posts) for (h = pcb_holes) translate([h[0], h[1], collar_z0]) cylinder(d = boss_d, h = mount_z - collar_z0);
+            if (posts) for (h = holes) translate([h[0], h[1], collar_z0]) cylinder(d = boss_d, h = mount_z - collar_z0);
         }
         // Free the fingers from the base above a 0.8 mm floor, so they flex from near the bed.
         for (f = snaps) let (x = f[0], sy = f[1], w = f[2])
             translate([x - w / 2 - 1, sy > 0 ? snap_y - eps : -snap_y - snap_t - relief, collar_z0 + 0.8])
                 cube([w + 2, snap_t + relief + eps, collar_t]);
-        if (posts) for (h = pcb_holes) {
+        if (posts) for (h = holes) {
             translate([h[0], h[1], 0]) cylinder(d = screw_d, h = mount_z + 1);
-            translate([h[0], h[1], collar_z0 - eps]) cylinder(d = screw_head_d + 0.4, h = collar_cb_top - collar_z0 + eps);
+            translate([h[0], h[1], collar_z0 - eps]) cylinder(d = screw_head_d + 0.4, h = cb_top - collar_z0 + eps);
         }
     }
     snap_fingers();
+}
+
+module collar_module() {
+    collar(size = [in_w, in_h], cy = in_cy, holes = screw_pos, clamp_z = z_bp_front);
 }
 
 // snap_test: the collar's middle, without posts, to try the snap on the UWP (~15 min).
@@ -488,6 +468,8 @@ if (part == "shell") {
     %shell_pcb();
 } else if (part == "collar") {
     translate([0, 0, -collar_z0]) collar();
+} else if (part == "collar_module") {
+    translate([0, 0, -collar_z0]) collar_module();
 } else if (part == "snap_test") {
     translate([0, 0, -collar_z0]) snap_test();
 } else if (part == "fit_test") {
@@ -497,5 +479,6 @@ if (part == "shell") {
     color("SteelBlue") backplate();
     for (u = used) let (p = sock_xy(u[0], u[1]))
         color("gold") translate([p[0], p[1], z_bp_back - pin_reach]) cylinder(d = pin_d, h = pin_reach + bp_t + 4, $fn = 12);
+    color("Orange") collar_module();
     %shell();
 }

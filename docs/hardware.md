@@ -25,7 +25,7 @@ Y (yellow), G (green), with Rc jumpered to R by the plate's slider. The enclosur
 | P6KE56CA bidirectional TVS | Across R–C at the input, clamps transformer spikes |
 | Adafruit SHT45 STEMMA QT breakout (#5665) + 100 mm STEMMA QT/Qwiic cable | ±0.1 °C; sits in its own vented chamber |
 | 5 contact pins matching the Honeywell thermostat's back pins | Plug into the UWP16 sockets (see `enclosure/README.md`); brass rod or gold-plated machined pins |
-| 4 × M2.5 heat-set inserts + 4 × M2.5×8 countersunk screws | Enclosure |
+| 4 × M2.5 heat-set inserts + 4 × M2.5×12 pan- or socket-head screws (head ≤ 5 mm) | Enclosure: through the snap collar and back plate into the shell |
 
 ## Power
 

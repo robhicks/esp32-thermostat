@@ -14,7 +14,8 @@ Parts:
 | `fit_test` | flat | 2 mm plate cut to the UWP outline with all 16 pin holes. Fits on the UWP and in the Honeywell's pocket. ~10 min. |
 | `snap_test` | base down | The middle of `collar` without the posts, to try the snap fingers on the UWP. ~15 min. |
 | `backplate` | rear face down | Carries the pins, module pockets and standoffs. Electronics are assembled on it. |
-| `shell` | front face down | Module build: covers everything down to the wall. Friction ribs on the UWP's top and bottom edges (not yet converted to the snap collar); 4 × M2.5 screws from behind into heat-set inserts. |
+| `shell` | front face down | Module build: covers everything down to the wall; 4 × M2.5 heat-set inserts take the screws. |
+| `collar_module` | base down | Module build: the same snap collar, sized to `shell`. Its posts take 4 × M2.5×12 screws through the back plate into the shell's inserts. |
 
 Every part is already in print orientation, and none need supports. Use PETG or ASA.
 
@@ -22,6 +23,7 @@ Every part is already in print orientation, and none need supports. Use PETG or 
 openscad -D 'part="fit_test"'  -o fit_test.stl  thermostat.scad
 openscad -D 'part="snap_test"' -o snap_test.stl thermostat.scad
 openscad -D 'part="collar"'    -o collar.stl    thermostat.scad
+openscad -D 'part="collar_module"' -o collar_module.stl thermostat.scad
 openscad -D 'part="backplate"' -o backplate.stl thermostat.scad
 openscad -D 'part="shell"'     -o shell.stl     thermostat.scad
 ```
@@ -31,7 +33,7 @@ Open `thermostat.scad` in the OpenSCAD GUI to see the assembly over a ghost UWP
 
 Exported parts are in `stl/`, made from the current parameters. They aren't kept in version control:
 after changing a parameter, re-export with
-`for p in fit_test snap_test collar shell backplate shell_pcb; do openscad -D "part=\"$p\"" -o stl/$p.stl thermostat.scad; done`.
+`for p in fit_test snap_test collar collar_module shell backplate shell_pcb; do openscad -D "part=\"$p\"" -o stl/$p.stl thermostat.scad; done`.
 
 ## Status: UWP measurements
 
@@ -69,7 +71,7 @@ The model copies this: `mount_z = 11` puts the back of our back plate or PCB 11 
 the plate's face, and `pin_reach = 6.9`. The pins then go into the sockets exactly as far as the thermostat's do.
 The shell's skirt rests on the wall.
 
-Retention (PCB build): the `collar` sits between the wall and the board, its base 1 mm off the wall. Four flexible
+Retention (both builds): the `collar` (`collar_module` for the module build) sits between the wall and the board or back plate, its base 1 mm off the wall. Four flexible
 fingers hook the lip in front of the grooves: two either side of the screw tab (`snap_top_x`) and two on the bottom
 groove's side segments (`snap_bot_x`). Its window around the plate has small corner radii (`collar_window_r`) so it seats.
 The hooks' holding faces slope at `snap_angle` (40°), so a firm pull releases them. There's no release tab to press,
@@ -125,9 +127,11 @@ The labels are engraved beside each pin on the back plate's front face.
    buck and XIAO in the top row (XIAO antenna toward the top edge), SHT45 in the bottom chamber.
    Run the STEMMA cable through the gap under the partition, and plug the gap around it with a scrap of foam.
 3. Melt the four heat-set inserts into the shell bosses.
-4. Bench-test per `docs/hardware.md` **before** the first install.
-5. On the wall: breaker off, **seal the wire hole in the wall** (putty or foam behind the UWP), press the back plate onto the UWP,
-   slide the shell over it, and screw them together through the back plate.
+4. Lay the back plate face down in the shell, set `collar_module` on its back, and drive 4 × M2.5×12 screws through the
+   collar's posts and the back plate into the inserts.
+5. Bench-test per `docs/hardware.md` **before** the first install.
+6. On the wall: breaker off, **seal the wire hole in the wall** (putty or foam behind the UWP), line the pins up with the
+   sockets and press straight on until all four fingers click. Pull straight off to remove.
 
 Sealing the wire hole matters. Air from inside the wall flows out through it, and is the classic cause of a thermostat
 that reads too cold or too hot.
