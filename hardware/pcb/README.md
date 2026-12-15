@@ -15,7 +15,7 @@ Open `thermostat.kicad_pro` in KiCad 10.
 | Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | Review the routing in KiCad before ordering (see *Routing* below) |
 | PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | |
 | **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 136 stitching vias | Confirm the pin position with the printed `fit_test` (pitch and column spacing are measured; top offset and pin diameter are not) |
-| DRC: 0 errors, 0 unconnected, schematic parity 0, no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Check part rotations in JLCPCB's placement preview when ordering (see *Ordering*) |
+| DRC: 0 errors, 0 unconnected, schematic parity 0, ERC clean. Datasheet check done (see below), no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Check part rotations in JLCPCB's placement preview when ordering (see *Ordering*) |
 | Net classes and custom rules for the 24VAC nets | |
 | **Fab outputs** in `fab/`: Gerbers + drill zip, JLCPCB BOM and CPL, LCSC parts chosen in `lcsc.csv` | |
 
@@ -44,17 +44,37 @@ GPIO map (`--features board-pcb` in the firmware):
 Relay 4 (AUX) reaches the plate's W2 or Y2 socket through **R20 or R21** (0 Ω, both DNP). Fit one
 for a 2-stage system, along with pin P6 or P7.
 
-## Verify before ordering
+## Datasheet check (2026-12-15)
 
-These come from datasheets or distributor listings, and need a check against the current datasheet:
+Every part that could break the board was checked against the datasheet of the part being ordered
+(see `lcsc.csv`). No pinout, polarity or footprint errors:
 
-1. **TLP3546A in SMD lead form**: confirm the gull-wing variant's land pattern matches `SMDIP-6_W9.53mm`.
-2. **LMR36510**: FB = 1.0 V (R2/R3 = 100k/43.2k → 3.31 V) and the 22 µH inductor at 400 kHz were checked against
-   [TI's datasheet](https://www.ti.com/lit/gpn/LMR36510). Re-check the layout section when routing:
-   a tight VIN–C2–PGND loop and a small SW node.
-3. **F1**: a ≥ 60 V-rated 1812 PTC (e.g. Bourns MF-MSMF030/60-2). Many 1812 PTCs are rated only 6–16 V.
-4. **L1 substitute**: the MNR4018T220MT (see *Ordering*) is a different maker's 4 × 4 mm inductor on the
-   Bourns SRN4018 footprint. Check its land pattern against the footprint's 1.5 × 3.6 mm pads.
+| Part | Checked | Result |
+|---|---|---|
+| U1 LMR36510 | pinout, VFB, divider, L, CBOOT, CVCC, CIN, limits | matches TI's 3.3 V / 400 kHz design (Table 8-1). VIN abs max 70 V |
+| U2 ESP32-C6-MINI-1 | all 53 pins | relays IO0–IO3 (pins 12, 13, 5, 6), I2C IO6/7, USB IO12/13, LED IO23, straps IO8/IO9 |
+| U3 USBLC6-2SC6 | pinout | I/O1 on 1/6, I/O2 on 3/4, GND 2, VBUS 5 |
+| U4 SHT45-AD1B | pinout, address, copper under the part | 1 SDA, 2 SCL, 3 VDD, 4 VSS; 0x44 (the firmware's address); no copper under the body except the pads |
+| K1–K4 TLP3546A(TP1) | pinout, LF1 gull-wing vs `SMDIP-6_W9.53mm` | 1 A, 2 K, 4/6 D, 5 S; the pads cover the feet (toes at ±5.0 mm) |
+| D2 ABS10 | pinout | + on pad 1 (VIN), − on pad 2 (GND), ~ on 3/4 |
+| D1, D5–D8 SMAJ40CA | VRWM 40 V, VBR 44.4 V, VC 64.5 V | the clamp stays below U1's 70 V and the relays' 100 V |
+| F1 BSMD1812-030-60V | ratings | 0.30 A hold, 0.60 A trip, 60 V |
+| L1 MNR4018T220MT | land pattern, current | its recommended pads (1.1 × 3.7 mm, 1.9 mm gap) fall inside the footprint's; peak ≈ 0.57 A vs 0.80 A Isat |
+| J1 USB4105-GF-A-060 | variant, layout, pinout | -060 only shortens the shell stakes; same recommended layout; D+ A6/B6, D− A7/B7, CC A5/B5 |
+| D3, D4 | polarity | cathode is pad 1 on both |
+
+Changed as a result:
+- **C3 is now 220 nF 100 V X7R** (was 100 nF). TI requires a small 220 nF, 100 V X7R input cap
+  right at VIN and PGND, in addition to the 2.2 µF.
+- **R12–R15 are now 180 Ω** (were 270 Ω). This drives the relay LEDs at about 9 mA instead of about 6 mA.
+  Toshiba recommends 5–25 mA (10 mA typical); the 3 mA trigger current is a guaranteed minimum,
+  not a design point.
+
+Left as is:
+- **Output capacitance** is 2 × 22 µF, TI's minimum ("size-constrained") option. TI's nominal is
+  3 × 22 µF. U2's own 10 µF adds to it. Check the 3V3 rail during WiFi bursts on the bench, and add a
+  third 22 µF in rev B if it dips.
+- **C1 (63 V)** sees about 63.5 V for the length of a surge clamp. That's within an electrolytic's surge rating.
 
 ## Ordering (JLCPCB)
 

@@ -7387,7 +7387,7 @@
 				)
 			)
 		)
-		(property "Value" "100n 100V X7R"
+		(property "Value" "220n 100V X7R"
 			(at 228.6 44.45 0)
 			(effects
 				(font
@@ -12059,7 +12059,7 @@
 		)
 		(uuid "654aa93e-e4bc-5ff0-a35a-33d63316a4ba")
 	)
-	(text "TLP3546A photo-MOSFET relays, AC connection (4-6). LED ~6 mA (IFT max 3 mA).\n100k pull-downs keep outputs off during reset. TVS across each switch.\nRelay 4 -> W2 or Y2: fit R20 or R21."
+	(text "TLP3546A photo-MOSFET relays, AC connection (4-6). LED ~9 mA (IFT max 3 mA, 5-25 mA recommended).\n100k pull-downs keep outputs off during reset. TVS across each switch.\nRelay 4 -> W2 or Y2: fit R20 or R21."
 		(exclude_from_sim no)
 		(at 150 159 0)
 		(effects
@@ -12267,7 +12267,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 205.74 177.8 90)
 			(effects
 				(font
@@ -12801,7 +12801,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 205.74 194.31 90)
 			(effects
 				(font
@@ -13335,7 +13335,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 205.74 212.09 90)
 			(effects
 				(font
@@ -13869,7 +13869,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 212.09 228.6 90)
 			(effects
 				(font

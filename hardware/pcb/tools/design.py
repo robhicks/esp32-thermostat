@@ -99,7 +99,7 @@ part("U1", "Regulator_Switching:LMR36510ADDA", "LMR36510ADDA",
      {"1": "GND", "2": "VIN", "3": "BUCK_EN", "4": None, "5": "BUCK_FB", "6": "BUCK_VCC",
       "7": "BUCK_BOOT", "8": "BUCK_SW", "9": "GND"}, (25, 35), mpn="LMR36510ADDAR")
 C("C2", "2.2u 100V X7R", "VIN", "GND", (25, 29), fp=C1210, mpn="generic MLCC 1210 (X7R or X7S)")
-C("C3", "100n 100V X7R", "VIN", "GND", (19.5, 31.5), rot=90, fp=C0805)
+C("C3", "220n 100V X7R", "VIN", "GND", (19.5, 31.5), rot=90, fp=C0805)
 R("R1", "100k", "VIN", "BUCK_EN", (19.5, 35), rot=90)
 C("C4", "1u 16V X7R", "BUCK_VCC", "GND", (19.5, 38.5), rot=90)
 C("C5", "100n 16V X7R", "BUCK_BOOT", "BUCK_SW", (30.5, 40.5))
@@ -155,7 +155,7 @@ part("U3", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SO
      (-26, -28), rot=90, mpn="USBLC6-2SC6")
 
 # ------------------------------------------------------------------ Outputs: photo-MOSFET relays
-# TLP3546A: 100V off-state, 2A, LED IFT max 3 mA. Drive ~6 mA: (3.3 - ~1.6 V) / 270R.
+# TLP3546A: 100V off-state, 2A, LED IFT max 3 mA, 5-25 mA recommended. Drive ~9 mA: (3.3 - ~1.6 V) / 180R.
 # Connection A (AC): load between pins 4 and 6; pin 5 (common source) unused.
 # Each output has a bidirectional TVS across the switch for contactor-coil kickback,
 # and a 100k pull-down so the relay stays off while the GPIO floats during reset.
@@ -175,7 +175,7 @@ for i, (ref, name, out, (x, y), rot) in enumerate(relays):
     part(ref, "Relay_SolidState:TLP3546", "TLP3546A", "Package_DIP:SMDIP-6_W9.53mm",
          {"1": f"RLY_{name}_A", "2": "GND", "3": None, "4": "UWP_R", "5": None, "6": out},
          (x, y), rot, mpn="TLP3546A(TP1,F)")
-    R(f"R{12 + i}", "270", f"RLY_{name}", f"RLY_{name}_A", (x - s * 5.0, y + 5.3))
+    R(f"R{12 + i}", "180", f"RLY_{name}", f"RLY_{name}_A", (x - s * 5.0, y + 5.3))
     R(f"R{16 + i}", "100k", f"RLY_{name}", "GND", (x - s * 1.6, y + 5.3))
     part(f"D{5 + i}", "Diode:SMAJ40CA", "SMAJ40CA", SMA, {"1": out, "2": "UWP_R"},
          (x + s * 8.2, y), rot=90, mpn="SMAJ40CA")

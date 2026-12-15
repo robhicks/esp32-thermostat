@@ -13,7 +13,7 @@ set -eu
 KI="flatpak run --command=python3 org.kicad.kicad"
 CLI="flatpak run --command=kicad-cli org.kicad.kicad"
 OUT=fab
-rm -rf "$OUT" && mkdir -p "$OUT/gerbers"
+rm -rf "$OUT/gerbers" "$OUT"/*.csv "$OUT"/*.zip "$OUT/drc.rpt" && mkdir -p "$OUT/gerbers"  # keep fab/.gitignore
 
 $KI -c "
 import pcbnew

@@ -3980,7 +3980,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "bd21490e-5999-4bbc-a2ba-7b068891a746")
@@ -10044,7 +10044,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "d8fee742-b94b-48ec-a6d5-15f238c17d7a")
@@ -11984,7 +11984,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "62d0add5-7d7e-4788-822c-823e15d603b9")
@@ -12740,7 +12740,7 @@
 				)
 			)
 		)
-		(property "Value" "270"
+		(property "Value" "180"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "6218f1b5-a4ef-4b6d-8e9d-916d62febc6f")
@@ -13727,7 +13727,7 @@
 				)
 			)
 		)
-		(property "Value" "100n 100V X7R"
+		(property "Value" "220n 100V X7R"
 			(at 0 1.68 90)
 			(layer "F.Fab")
 			(uuid "6105d53c-eb4c-4eb0-a360-2d8b45a45296")

@@ -152,7 +152,7 @@ BLOCKS = [
     ("USB-C (flash + bench power)", ["J1", "R8", "R9", "U3"], "Device-only USB 2.0; 5.1k CC pull-downs."),
     ("Outputs", ["K1", "R12", "R16", "D5", "K2", "R13", "R17", "D6", "K3", "R14", "R18", "D7",
                  "K4", "R15", "R19", "D8", "R20", "R21"],
-     "TLP3546A photo-MOSFET relays, AC connection (4-6). LED ~6 mA (IFT max 3 mA).\n"
+     "TLP3546A photo-MOSFET relays, AC connection (4-6). LED ~9 mA (IFT max 3 mA, 5-25 mA recommended).\n"
      "100k pull-downs keep outputs off during reset. TVS across each switch.\n"
      "Relay 4 -> W2 or Y2: fit R20 or R21."),
     ("Temperature / humidity (isolated island)", ["U4", "C11", "R10", "R11"],
