@@ -15,8 +15,9 @@ Open `thermostat.kicad_pro` in KiCad 10.
 | Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | Review the routing in KiCad before ordering (see *Routing* below) |
 | PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | |
 | **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 136 stitching vias | Confirm the pin position with the printed `fit_test` (pitch and column spacing are measured; top offset and pin diameter are not) |
-| DRC: 0 errors, 0 unconnected, schematic parity 0, no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Fab outputs (Gerbers, BOM and position file for JLCPCB) |
+| DRC: 0 errors, 0 unconnected, schematic parity 0, no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Check part rotations in JLCPCB's placement preview when ordering (see *Ordering*) |
 | Net classes and custom rules for the 24VAC nets | |
+| **Fab outputs** in `fab/`: Gerbers + drill zip, JLCPCB BOM and CPL, LCSC parts chosen in `lcsc.csv` | |
 
 Renders: `render-top.png`, `render-bottom.png` (the bottom view is mirrored).
 
@@ -52,7 +53,40 @@ These come from datasheets or distributor listings, and need a check against the
    [TI's datasheet](https://www.ti.com/lit/gpn/LMR36510). Re-check the layout section when routing:
    a tight VIN–C2–PGND loop and a small SW node.
 3. **F1**: a ≥ 60 V-rated 1812 PTC (e.g. Bourns MF-MSMF030/60-2). Many 1812 PTCs are rated only 6–16 V.
-4. **JLCPCB part numbers**: `bom.csv` lists MPNs. Match them to LCSC parts when you order.
+4. **L1 substitute**: the MNR4018T220MT (see *Ordering*) is a different maker's 4 × 4 mm inductor on the
+   Bourns SRN4018 footprint. Check its land pattern against the footprint's 1.5 × 3.6 mm pads.
+
+## Ordering (JLCPCB)
+
+`tools/fab_export.sh` writes everything into `fab/`. It refills the pours, runs DRC, and measures every
+file from the board's bottom-left corner:
+
+- `thermostat-gerbers.zip`: upload this as the PCB (2 layers, 1.6 mm, 80 × 104 mm).
+- `bom-jlcpcb.csv` and `cpl-jlcpcb.csv`: upload these for PCBA, top side.
+
+`lcsc.csv` maps each part to an LCSC number. Stock and basic/extended status were checked on
+2026-12-15. The schematic keeps the design MPNs, and `lcsc.csv` records these substitutions:
+
+| Part | Design MPN | Ordered as | Why |
+|---|---|---|---|
+| L1 | SRN4018-220M | MNR4018T220MT (C18222010) | out of stock; same 22 µH, 350 mΩ, 0.88/0.95 A, 4 × 4 mm |
+| F1 | MF-MSMF030/60-2 | BSMD1812-030-60V (C2798025) | out of stock; same 0.3 A hold, 60 V, 1812 |
+| D3 | B160-E3 | B160-13-F (C24784) | out of stock; same 60 V 1 A SMA Schottky |
+| SW1, SW2 | TL3342F160QG | TL3342F260QG (C2886894) | 2 in stock; same switch, 2.6 N instead of 1.6 N |
+| J1 | USB4105-GF-A | USB4105-GF-A-060 (C3025063) | 10 in stock; 0.60 mm shell stakes instead of 0.95 mm |
+| C4, C10 | 1 µF 16 V X7R | 1 µF 50 V X5R (C15849) | basic part, no setup fee |
+| C6, C7, C8 | 22 / 10 µF 10 V X5R | 25 V X5R (C45783, C15850) | basic parts |
+
+When ordering:
+- **Check every part's rotation in JLCPCB's placement preview.** KiCad and JLCPCB disagree on the
+  zero angle for some packages, often SOT-23-6, SMA diodes, the electrolytic and the relays.
+  Line each part's pin 1 or polarity mark up with the silkscreen, and fix it in the preview.
+- **U1 (LMR36510) had only 46 in stock.** Order soon, or pre-order it through JLCPCB's parts
+  library.
+- **P1–P7 (UWP pins) are not assembled.** They're through-hole pins you solder in yourself.
+  R20/R21 and P6/P7 are DNP.
+- **D4's brightness:** the KT-0603G needs about 2.7–3.1 V, so with R7 = 1 k from 3.3 V it runs at
+  well under 1 mA. That's dim but visible through the shell's window. Use 270 Ω for R7 if you want it brighter.
 
 ## Routing
 
