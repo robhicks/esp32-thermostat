@@ -12,10 +12,13 @@ Open `thermostat.kicad_pro` in KiCad 10.
 
 | Done | Left to do |
 |---|---|
-| Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | **Routing** (95 connections). Placement is done, and the GND pours and rules are set up. |
-| PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | Silkscreen tidy-up (17 cosmetic DRC warnings: reference text overlaps) |
-| DRC: 0 errors, schematic parity 0 | Confirm the pin position with the printed `fit_test` (pitch and column spacing are measured; top offset and pin diameter are not) |
-| Net classes and custom rules for the 24VAC nets | Fab outputs (Gerbers, BOM and position file for JLCPCB) once routed |
+| Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | Review the routing in KiCad before ordering (see *Routing* below) |
+| PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | Silkscreen tidy-up (27 cosmetic DRC warnings: reference text overlaps) |
+| **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 136 stitching vias | Confirm the pin position with the printed `fit_test` (pitch and column spacing are measured; top offset and pin diameter are not) |
+| DRC: 0 errors, 0 unconnected, schematic parity 0 | Fab outputs (Gerbers, BOM and position file for JLCPCB) |
+| Net classes and custom rules for the 24VAC nets | |
+
+Renders: `render-top.png`, `render-bottom.png` (the bottom view is mirrored).
 
 ## What changed from the module build, and why
 
@@ -50,6 +53,34 @@ These come from datasheets or distributor listings, and need a check against the
    a tight VIN–C2–PGND loop and a small SW node.
 3. **F1**: a ≥ 60 V-rated 1812 PTC (e.g. Bourns MF-MSMF030/60-2). Many 1812 PTCs are rated only 6–16 V.
 4. **JLCPCB part numbers**: `bom.csv` lists MPNs. Match them to LCSC parts when you order.
+
+## Routing
+
+`tools/autoroute.sh` routed the board, starting from the placed board that `gen_pcb.py` writes:
+
+1. `tools/route_buck.py` moves the buck parts into a tight layout and hand-routes them (locked).
+   C3 and C2 straddle VIN and GND (pins 2 and 1) with GND tied to the exposed pad. C5 sits
+   between BOOT and SW, L1 is beside pin 8, C4 is beside VCC, and R2/R3 are beside FB, below
+   the SW node, sensing the output at C7.
+2. Freerouting 2.6 routes everything except GND (`tools/dsn_prep.py` gives GND its own class so
+   `-inc` can skip it, and drops the sensor-island keep-out that KiCad's export adds).
+3. `tools/route_sensor.py` replaces Freerouting's attempt at the sensor island. U4 is turned 90°
+   so SDA, GND, 3V3 and SCL cross the neck in that order without crossings, as 0.25 mm traces.
+   C11 sits in the GND/3V3 lanes at the top of the island.
+4. `tools/stitch_gnd.py` ties the F.Cu and B.Cu GND pours together with vias: every cut-off
+   F.Cu island first (the bridge's D2-2 and USB-C's GND were on islands), then current-carrying
+   GND pads, then a 7 mm grid. Each via sits inside both fills with margin.
+
+Freerouting is multi-threaded, so a re-run gives a different board. **From here, the
+`.kicad_pcb` is the source of truth**: edit it in KiCad, don't re-run the scripts over it.
+
+Known compromises, worth a look in KiCad before ordering:
+- **USB D+/D−** run about 10 cm from J1 to the module, mostly on opposite layers, not as a
+  pair. At full speed (12 Mbit/s, all the C6 uses) this is normally fine. Re-route them as a
+  pair if you want margin.
+- One short UWP_R segment is 0.45 mm where Freerouting necked down into a pad. That's plenty
+  for contactor coil current, but the HVAC class asks for 0.6 mm.
+- I2C runs about 8 cm from the module to the sensor island. At 100–400 kHz that's fine.
 
 ## Routing notes
 
