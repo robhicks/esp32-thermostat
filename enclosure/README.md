@@ -9,15 +9,19 @@ Parts:
 
 | Part | Print orientation | Notes |
 |---|---|---|
-| `shell_pcb` | front face down | Shell for the custom PCB (`hardware/pcb`): 85 × 109 × 25 mm, with a sensor chamber over the board's slotted island, a USB-C opening in the left wall and an LED window. The board is the back plate, so there is nothing else to print. |
-| `fit_test` | flat | 2 mm plate with every socket hole, the UWP outline and the edge grip ribs. ~15 min. |
+| `shell_pcb` | front face down | Shell for the custom PCB (`hardware/pcb`): 85 × 109 × 26 mm, with a sensor chamber over the board's slotted island, a USB-C opening in the left wall and an LED window. The board is the back plate. |
+| `collar` | base down | PCB build: frame between the wall and the board. Four snap fingers hook the UWP's top and bottom grooves; its posts take the shell's 4 × M2.5×12 screws. |
+| `fit_test` | flat | 2 mm plate cut to the UWP outline with all 16 pin holes. Fits on the UWP and in the Honeywell's pocket. ~10 min. |
+| `snap_test` | base down | The middle of `collar` without the posts, to try the snap fingers on the UWP. ~15 min. |
 | `backplate` | rear face down | Carries the pins, module pockets and standoffs. Electronics are assembled on it. |
-| `shell` | front face down | Covers everything down to the wall. Grip ribs hold the UWP edges; 4 × M2.5 screws from behind into heat-set inserts. |
+| `shell` | front face down | Module build: covers everything down to the wall. Friction ribs on the UWP's top and bottom edges (not yet converted to the snap collar); 4 × M2.5 screws from behind into heat-set inserts. |
 
 Every part is already in print orientation, and none need supports. Use PETG or ASA.
 
 ```sh
 openscad -D 'part="fit_test"'  -o fit_test.stl  thermostat.scad
+openscad -D 'part="snap_test"' -o snap_test.stl thermostat.scad
+openscad -D 'part="collar"'    -o collar.stl    thermostat.scad
 openscad -D 'part="backplate"' -o backplate.stl thermostat.scad
 openscad -D 'part="shell"'     -o shell.stl     thermostat.scad
 ```
@@ -27,7 +31,7 @@ Open `thermostat.scad` in the OpenSCAD GUI to see the assembly over a ghost UWP
 
 Exported parts are in `stl/`, made from the current parameters. They aren't kept in version control:
 after changing a parameter, re-export with
-`for p in fit_test shell backplate shell_pcb; do openscad -D "part=\"$p\"" -o stl/$p.stl thermostat.scad; done`.
+`for p in fit_test snap_test collar shell backplate shell_pcb; do openscad -D "part=\"$p\"" -o stl/$p.stl thermostat.scad; done`.
 
 ## Status: UWP measurements
 
@@ -37,6 +41,11 @@ Measured (calipers):
 |---|---|---|
 | `uwp_body_w` × `uwp_body_h` | 55.8 × 55 mm | UWP16 plate |
 | `sock_dx` | 43.9 mm | thermostat pins, left column to right column (the plate's holes measure 45) |
+| `uwp_ear_w` | 57.9 mm | width across the bottom mounting ears |
+| `uwp_ear_top_from_top` | 42.2 mm | top of the terminal body to the top of the bottom ears |
+| `uwp_tab_w` | 26.5 mm | top screw tab |
+| `uwp_face_z` | 10.5 mm | front face above the wall, at the corners by the pins (the access door bulges slightly higher) |
+| `uwp_groove_z0`, `uwp_groove_z1`, `uwp_groove_d` | 8.7, 10.5, 1.0 mm | groove in the top and bottom edges, with a lip in front of it. Top: full width. Bottom: three 17.4 mm segments split by 2.85 mm ribs |
 | `sock_pitch` | 4.957 mm | thermostat pins: 8 per column, 34.7 mm top to bottom (the plate's holes span 35.8) |
 
 The model copies the **thermostat's pins** rather than the plate's holes, because the pins are known to
@@ -48,20 +57,23 @@ Still estimated from the photos, and checked by the fit test:
 |---|---|
 | `sock_top_from_top` | Top socket's center down to the top edge of the terminal body (not the screw tab). Now 6.85. |
 | `sock_d` | Socket hole diameter at the face |
-| `uwp_tab_w`, `uwp_tab_h` | Top screw tab (now 24 × 11) |
-| `uwp_face_z` | Height of the contact face above the wall |
-| `grip_y` | Y positions (from the body center) of edge sections where the grip ribs can bear, between the latch tabs |
+| `uwp_tab_h` | Top screw tab height (now 11) |
 
 ### Pins and mounting height (measured on a TH4110U)
 
-The thermostat's back rests on the wall with a **10 mm deep pocket** around the UWP plate. Friction prongs
-in the pocket hold it on the plate. Its 16 contact pins are **round, 1.0 mm in diameter, and stand 6.9 mm**
-out of the pocket floor, so their tips end 3.1 mm from the wall.
+The thermostat's back stands about **1 mm off the wall**, with a **10 mm deep pocket** around the UWP plate. Tabs
+at the top and bottom of the pocket hook the plate's top and bottom grooves. Its 16 contact pins are **round, 1.0 mm
+in diameter, and stand 6.9 mm** out of the pocket floor, so their tips end about 4.1 mm from the wall.
 
-The model copies this: `mount_z = 10` puts the back of our back plate or PCB 10 mm off the wall, and
-`pin_reach = 6.9`. The pins then go into the sockets exactly as far as the thermostat's do, and
-the plate's own height (`uwp_face_z`) no longer matters, as long as it's under 10 mm. The shell's skirt rests on
-the wall, and the grip ribs hold the plate's side edges in place of the prongs.
+The model copies this: `mount_z = 11` puts the back of our back plate or PCB 11 mm off the wall, 0.5 mm in front of
+the plate's face, and `pin_reach = 6.9`. The pins then go into the sockets exactly as far as the thermostat's do.
+The shell's skirt rests on the wall.
+
+Retention (PCB build): the `collar` sits between the wall and the board, its base 1 mm off the wall. Four flexible
+fingers hook the lip in front of the grooves: two either side of the screw tab (`snap_top_x`) and two on the bottom
+groove's side segments (`snap_bot_x`). Its window around the plate has small corner radii (`collar_window_r`) so it seats.
+The hooks' holding faces slope at `snap_angle` (40°), so a firm pull releases them. There's no release tab to press,
+because the shell covers the fingers. The side edges carry the terminals' release levers, so nothing grips there.
 
 Use pins that match the thermostat's: 1.0 mm round, gold-plated brass (machined pins or cut brass rod).
 - **Module build:** press 6.9 mm through the printed back plate, plus its 3 mm thickness, plus a few mm for the wire: about 12 mm pins.
@@ -87,13 +99,26 @@ The labels are engraved beside each pin on the back plate's front face.
 ## Fit-test procedure (breaker off)
 
 1. Enter your measurements and print `fit_test`.
-2. Lay it on a UWP: all 16 holes should sit centered over the sockets, and the outline should match the plate.
-3. Push a pin through each of the five marked holes. Each should slide into its socket with the
-   same feel as the Honeywell's pins.
-4. The edge walls should press onto the plate snugly. Adjust `grip_interf` (looser or tighter) and `grip_y` to suit.
-5. With the breaker still off, use a meter to check continuity from each pin to the screw of the matching UWP terminal.
+2. **On the UWP:** lay `fit_test` on the plate's front face, countersunk side toward the wall. The outline should sit
+   just inside the plate's edges, and all 16 holes should sit centered over the sockets.
+3. **In the Honeywell:** drop `fit_test` into the thermostat's pocket, countersunk side facing out. All 16 of its pins should come
+   through the holes without bending. This checks the pin positions against the real pins.
+4. Push a pin through each of the five countersunk holes into its socket. Each should seat with the same feel as the Honeywell's pins.
+5. Print `snap_test`. Hold it with the flat base toward the wall and the fingers pointing at you, then push it
+   straight over the UWP until the fingers click. All four should click into the grooves,
+   hold against a light pull and come off with a firm one. Too hard to push on or pull off: raise `snap_angle`
+   or thin `snap_t`. Too easy: lower `snap_angle`. Hooks not catching: check the groove heights (`uwp_groove_z0`, `uwp_groove_z1`).
+6. With the breaker still off, use a meter to check continuity from each pin to the screw of the matching UWP terminal.
 
-## Assembly
+## Assembly (PCB build)
+
+1. Solder the pins with 6.9 mm projecting (spacer block), and melt the four M2.5 heat-set inserts into the `shell_pcb` bosses.
+2. Lay the board face down in the shell, set the `collar` on its back, and drive 4 × M2.5×12 screws through the collar's posts
+   and the board into the inserts.
+3. On the wall (breaker off, wire hole sealed): line the pins up with the sockets and press straight on until all four fingers click.
+   Pull straight off to remove.
+
+## Assembly (module build)
 
 1. Press the pins into the back plate from the rear, set to `pin_reach` behind it, and solder a short lead to each tail.
 2. Mount the modules in their pockets: relay board and rectifier strip on the 5 mm standoffs (the pin tails run under them),

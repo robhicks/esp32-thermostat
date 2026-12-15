@@ -61,8 +61,8 @@ These come from datasheets or distributor listings, and need a check against the
 - **Sensor island**: route SDA, SCL, 3V3 and GND across the 6 mm neck as thin (0.2 mm) traces. The
   `sensor_isolation` rule area blocks copper pours there. Don't add a pour.
 - **USB**: route D+ and D− as a pair, short, through U3 (USBLC6) on the way to the module.
-- The board's back face sits against the UWP. Keep B.Cu free of anything taller than copper, and remember the
-  pins protrude `pin_reach` mm out of it.
+- The board's back face sits 0.5 mm in front of the UWP's face, on the snap collar's four posts (`enclosure/`).
+  Keep B.Cu free of anything taller than copper, and remember the pins protrude `pin_reach` mm out of it.
 
 ## How the files were made
 
