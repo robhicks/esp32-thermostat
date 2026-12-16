@@ -14,7 +14,7 @@ Open `thermostat.kicad_pro` in KiCad 10.
 |---|---|
 | Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | Review the routing in KiCad before ordering (see *Routing* below) |
 | PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | |
-| **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 136 stitching vias | Confirm the pin position with the printed `fit_test` (pitch and column spacing are measured; top offset and pin diameter are not) |
+| **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 136 stitching vias | Pin pattern (44.4 mm columns, 5.0 mm pitch) confirmed against a Honeywell with the printed `fit_test`. **Don't order until** the fit test passes on a real UWP plate: loose 1.0 mm pins (or 18 AWG solid wire) seat in all five sockets (step 4) and each one has continuity to its terminal screw (step 6). This checks the still-estimated top offset (`sock_top_from_top` = 6.7) |
 | DRC: 0 errors, 0 unconnected, schematic parity 0, ERC clean. Datasheet check done (see below), no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Check part rotations in JLCPCB's placement preview when ordering (see *Ordering*) |
 | Net classes and custom rules for the 24VAC nets | |
 | **Fab outputs** in `fab/`: Gerbers + drill zip, JLCPCB BOM and CPL, LCSC parts chosen in `lcsc.csv` | |

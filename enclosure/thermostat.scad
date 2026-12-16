@@ -60,11 +60,11 @@ uwp_groove_d = 1.0;
 // stay above uwp_face_z. Must stay plain numbers: design.py parses this file.
 mount_z = 11;
 // Center-to-center distance between the left and right socket columns (mm)
-sock_dx = 43.9;  // thermostat pins, left to right (plate holes measure 45)
+sock_dx = 44.4;  // thermostat pins, left to right: 45.4 outside-to-outside minus 1.0 (plate holes measure 45)
 // Vertical pitch between sockets in a column (mm)
-sock_pitch = 4.957;  // 34.7 / 7 (plain numbers only: design.py parses this file)
+sock_pitch = 5.0;  // 36.0 outside top-to-bottom minus 1.0, / 7 (plain numbers only: design.py parses this file)
 // Top socket center, measured down from the top of the terminal body (mm)
-sock_top_from_top = 6.85;  // pin column centered on the holes: 6.3 + (35.8 - 34.7) / 2
+sock_top_from_top = 6.7;  // pin column centered on the holes: 6.3 + (35.8 - 35.0) / 2
 // Socket hole diameter at the plate face (mm)
 sock_d = 1.6;
 // Diameter of the pins you will use (match a Honeywell thermostat pin) (mm)
@@ -287,18 +287,29 @@ module uwp_outline(grow = 0) {
 // It works both ways round: on the UWP every hole should sit over a socket, and dropped into
 // the Honeywell's pocket every one of its pins should come through a hole. The five used
 // holes are countersunk on the wall side.
-fit_hole_d = pin_d + 0.3;
+// Loose on purpose: small printed holes come out about 0.2-0.3 mm undersize, and a tight
+// hole can't tell a misplaced pin from a shrunken one. Judge by the gap around each pin.
+fit_hole_d = pin_d + 0.6;
+fit_clip_clear = 2;  // trimmed off the top and bottom edges: groove depth plus margin
 module fit_test() {
     t = 2;
     difference() {
         linear_extrude(t) difference() {
-            uwp_outline(-0.5);
+            // Trim top and bottom so the Honeywell pocket's retaining clips, which reach in
+            // over the UWP's grooves, can't hold the plate off the pins.
+            intersection() {
+                uwp_outline(-0.5);
+                square([200, uwp_body_h - 2 * fit_clip_clear], center = true);
+            }
             square([sock_dx - 12, uwp_body_h - 30], center = true);
         }
         for (c = [-1, 1], r = [0 : 7]) let (p = sock_xy(c, r))
             translate([p[0], p[1], -eps]) cylinder(d = fit_hole_d, h = t + 2 * eps, $fn = 24);
         for (u = used) let (p = sock_xy(u[0], u[1]))
             translate([p[0], p[1], -eps]) cylinder(d1 = pin_d + 2, d2 = fit_hole_d, h = 0.8, $fn = 24);
+        // Lead-in on the face the Honeywell's pins enter from.
+        for (c = [-1, 1], r = [0 : 7]) let (p = sock_xy(c, r))
+            translate([p[0], p[1], t - 0.4]) cylinder(d1 = fit_hole_d, d2 = fit_hole_d + 0.8, h = 0.4 + eps, $fn = 24);
     }
 }
 

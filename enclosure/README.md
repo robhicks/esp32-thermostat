@@ -42,13 +42,13 @@ Measured (calipers):
 | Parameter | Value | Measured on |
 |---|---|---|
 | `uwp_body_w` × `uwp_body_h` | 55.8 × 55 mm | UWP16 plate |
-| `sock_dx` | 43.9 mm | thermostat pins, left column to right column (the plate's holes measure 45) |
+| `sock_dx` | 44.4 mm | thermostat pins, 45.4 outside-to-outside minus one pin, measured in the pocket (rough; the plate's holes measure 45) |
 | `uwp_ear_w` | 57.9 mm | width across the bottom mounting ears |
 | `uwp_ear_top_from_top` | 42.2 mm | top of the terminal body to the top of the bottom ears |
 | `uwp_tab_w` | 26.5 mm | top screw tab |
 | `uwp_face_z` | 10.5 mm | front face above the wall, at the corners by the pins (the access door bulges slightly higher) |
 | `uwp_groove_z0`, `uwp_groove_z1`, `uwp_groove_d` | 8.7, 10.5, 1.0 mm | groove in the top and bottom edges, with a lip in front of it. Top: full width. Bottom: three 17.4 mm segments split by 2.85 mm ribs |
-| `sock_pitch` | 4.957 mm | thermostat pins: 8 per column, 34.7 mm top to bottom (the plate's holes span 35.8) |
+| `sock_pitch` | 5.0 mm | thermostat pins: 8 per column, 36.0 outside top to bottom minus one pin = 35.0 (rough; the plate's holes span 35.8) |
 
 The model copies the **thermostat's pins** rather than the plate's holes, because the pins are known to
 fit. The pin column is centered on the plate's hole column.
@@ -57,7 +57,7 @@ Still estimated from the photos, and checked by the fit test:
 
 | Parameter | What to measure |
 |---|---|
-| `sock_top_from_top` | Top socket's center down to the top edge of the terminal body (not the screw tab). Now 6.85. |
+| `sock_top_from_top` | Top socket's center down to the top edge of the terminal body (not the screw tab). Now 6.7. |
 | `sock_d` | Socket hole diameter at the face |
 | `uwp_tab_h` | Top screw tab height (now 11) |
 
