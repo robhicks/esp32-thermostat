@@ -1,7 +1,7 @@
 # ESP32 thermostat
 
-A headless Wi-Fi thermostat for Home Assistant, replacing three Honeywell ProSeries units on a
-conventional single-stage furnace with AC. It plugs into the Honeywells' existing UWP16 wall plates, so no rewiring is needed. The firmware is Rust on ESP-IDF and runs on a
+A headless Wi-Fi thermostat for Home Assistant, replacing three Honeywell ProSeries zone thermostats.
+They are wired to an Aprilaire 6203 three-zone panel, which drives one condensing gas furnace with central AC. It plugs into the Honeywells' existing UWP16 wall plates, so no rewiring is needed. The firmware is Rust on ESP-IDF and runs on a
 Seeed XIAO ESP32-C6. It talks to Home Assistant over MQTT using discovery: each unit shows
 up as a `climate` entity with heat, cool, heat/cool (auto) and fan-only modes, plus
 temperature, humidity, sensor-fault, Wi-Fi and calibration-offset entities.

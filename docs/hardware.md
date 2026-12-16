@@ -4,9 +4,31 @@ This is the first build: a XIAO ESP32-C6 plus off-the-shelf modules. The custom 
 `hardware/pcb/` replaces all of it with a 25 mm-deep unit, and it can take USB and 24VAC at the same time.
 Build one module unit first to prove the firmware, the UWP pin contact and the sensor placement.
 
-Target system: conventional single-stage gas/oil furnace with central AC, 24VAC
-controls, C wire present at all three locations. The build is headless: off-the-shelf
-modules in a 3D-printed wall enclosure, controlled from Home Assistant over MQTT.
+Target system: one condensing (high-efficiency, PVC-vented) gas furnace with central AC, zoned
+by an **Aprilaire 6203** three-zone panel. Each thermostat is wired to its zone's
+R/C/W/Y/G terminals on the panel, not to the furnace, and C is present at all three locations.
+The build is headless: off-the-shelf modules in a 3D-printed wall enclosure, controlled from
+Home Assistant over MQTT.
+
+### Zoning (Aprilaire 6203)
+
+The panel sits between the thermostats and the furnace. It opens that zone's damper and
+passes the call on to the furnace's W/Y/G. What this means for the thermostat:
+
+- **Each unit is a plain single-stage heat/cool thermostat.** The zone terminals are R, C, W, Y, G only.
+  Any staging or heat-pump logic belongs to the panel's DIP switches, so relay 4 (W2/Y2) stays unused here.
+- **A call isn't the same as the equipment running.** The panel arbitrates between zones. If one zone
+  calls heat while another calls cool, it serves one mode and makes the other wait. Its supply-air
+  sensor can also hold a stage off. Home Assistant's `action` shows this unit's *call*, not what
+  the furnace is doing.
+- **The panel has its own timers** (purge, minimum run and changeover). This firmware's
+  minimum run/off times and the 5-minute heat↔cool lockout stay in place as a per-zone safeguard.
+  They stack with the panel's timers and don't conflict with them.
+- **Power comes from the panel's transformer**, which also drives the damper motors. Three
+  units draw at most about 6 W (module build, all relays energized), far less on the custom PCB.
+  Check the transformer's VA rating against the dampers plus 6 W.
+- **Check the panel's LEDs when testing.** The zone's LED shows its call (green), and the
+  HEATING / COOLING / FAN LEDs show what the panel sends to the furnace.
 
 The existing wall plates are Resideo/Honeywell **UWP16**, wired R (red), C (blue), W (white),
 Y (yellow), G (green), with Rc jumpered to R by the plate's slider. The enclosure
@@ -99,5 +121,7 @@ See `enclosure/README.md` for the model, measurement checklist, fit test and ass
 3. Restore power. Within a minute the unit should show up in Home Assistant with a temperature reading.
 4. Do one location first, and keep the Honeywell (it clips straight back on) until all modes have
    been checked over a few days of real heating and cooling.
-5. On a heat call, confirm at the furnace board that the inducer, ignition and blower sequence normally.
-   On a cool call, confirm that the condenser starts and the indoor blower runs.
+5. On a heat call, confirm at the Aprilaire panel that this zone's LED and HEATING light up.
+   Then confirm at the furnace board that the inducer, ignition and blower sequence normally.
+   On a cool call, check the zone LED and COOLING, then confirm that the condenser starts and the indoor blower runs.
+   Fan On should light only the zone LED and FAN.
