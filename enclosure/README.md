@@ -12,12 +12,13 @@ Parts:
 | `shell_pcb` | front face down | Shell for the custom PCB (`hardware/pcb`): 85 × 109 × 26 mm, with a sensor chamber over the board's slotted island, a USB-C opening in the left wall and an LED window. The board is the back plate. |
 | `collar` | base down | PCB build: frame between the wall and the board. Four snap fingers hook the UWP's top and bottom grooves; its posts take the shell's 4 × M2.5×12 screws. |
 | `fit_test` | flat | 2 mm plate cut to the UWP outline with all 16 pin holes. Fits on the UWP and in the Honeywell's pocket. ~10 min. |
-| `snap_test` | base down | The middle of `collar` without the posts, to try the snap fingers on the UWP. ~15 min. |
+| `snap_test` | base down | The middle of `collar` without the posts, to try the snap fingers on the UWP, with a deck that guides a pin into each used socket. Checks the top offset. ~25 min. |
 | `backplate` | rear face down | Carries the pins, module pockets and standoffs. Electronics are assembled on it. |
 | `shell` | front face down | Module build: covers everything down to the wall; 4 × M2.5 heat-set inserts take the screws. |
 | `collar_module` | base down | Module build: the same snap collar, sized to `shell`. Its posts take 4 × M2.5×12 screws through the back plate into the shell's inserts. |
 
-Every part is already in print orientation, and none need supports. Use PETG or ASA.
+Every part is already in print orientation, and none need supports. `snap_test`'s deck is a 61 mm bridge: enable your
+slicer's bridging settings. Its holes sit near the walls, where sag is smallest. Use PETG or ASA.
 
 ```sh
 openscad -D 'part="fit_test"'  -o fit_test.stl  thermostat.scad
@@ -53,7 +54,7 @@ Measured (calipers):
 The model copies the **thermostat's pins** rather than the plate's holes, because the pins are known to
 fit. The pin column is centered on the plate's hole column.
 
-Still estimated from the photos, and checked by the fit test:
+Still estimated from the photos, and checked by the fit test (`sock_top_from_top` by step 5):
 
 | Parameter | What to measure |
 |---|---|
@@ -105,12 +106,21 @@ The labels are engraved beside each pin on the back plate's front face.
    just inside the plate's edges, and all 16 holes should sit centered over the sockets.
 3. **In the Honeywell:** drop `fit_test` into the thermostat's pocket, countersunk side facing out. All 16 of its pins should come
    through the holes without bending. This checks the pin positions against the real pins.
-4. Push a pin through each of the five countersunk holes into its socket. Each should seat with the same feel as the Honeywell's pins.
-5. Print `snap_test`. Hold it with the flat base toward the wall and the fingers pointing at you, then push it
+   Steps 2 and 3 check the spacing (`sock_dx`, `sock_pitch`), not the top offset: nothing in them ties the holes to
+   the plate's edges.
+4. Print `snap_test`. Hold it with the flat base toward the wall and the deck facing you, then push it
    straight over the UWP until the fingers click. All four should click into the grooves,
    hold against a light pull and come off with a firm one. Too hard to push on or pull off: raise `snap_angle`
    or thin `snap_t`. Too easy: lower `snap_angle`. Hooks not catching: check the groove heights (`uwp_groove_z0`, `uwp_groove_z1`).
-6. With the breaker still off, use a meter to check continuity from each pin to the screw of the matching UWP terminal.
+5. **Top offset:** with `snap_test` clipped on, push a loose 1.0 mm pin (or 18 AWG solid wire), at least 20 mm long, through each of the
+   deck's five holes. The collar locates the deck the way it will locate the board, so each pin lands where the
+   board's would. Each should drop straight into its socket and seat with the same feel as the Honeywell's pins.
+   If a hole is too tight for the pin, open it with a 1.0-1.1 mm drill by hand; don't force the pin.
+   A pin that stops on the plate's face, or only goes in while it drags the test piece up or down, means
+   `sock_top_from_top` is off. Pins that all miss in the same direction confirm it: measure the offset with calipers
+   (plate's top edge to the top socket's center), update it, and reprint. The socket entries forgive about 0.3 mm,
+   so this proves the board will seat, but calipers give the number.
+6. With the breaker still off and the pins still in, use a meter to check continuity from each pin to the screw of the matching UWP terminal.
 
 ## Assembly (PCB build)
 

@@ -436,11 +436,34 @@ module collar_module() {
     collar(size = [in_w, in_h], cy = in_cy, holes = screw_pos, clamp_z = z_bp_front);
 }
 
-// snap_test: the collar's middle, without posts, to try the snap on the UWP (~15 min).
+// snap_test: the collar's middle, without posts, to try the snap on the UWP, plus a deck
+// across the plate with a guide hole over each used socket. The collar locates it on the
+// plate the way it locates the board, so a pin pushed through a hole lands where the board's
+// pin would: this checks sock_top_from_top. The deck bridges between two side walls; it sits
+// 1 mm above the board's height so a sagging bridge can't rest on the access door's bulge.
+snap_deck_z = mount_z + 1;
+snap_deck_t = 3;
+snap_hole_d = pin_d + 0.3;  // snug: prints about 1.0-1.1, so the pin can't wander in it
 module snap_test() {
-    intersection() {
-        collar(posts = false);
-        translate([-34, -35, 0]) cube([68, 80, mount_z]);
+    xi = uwp_body_w / 2 + snap_clear + 0.2;  // walls' inner faces: clear of the terminal levers
+    rows = [for (u = used) u[1]];
+    y1 = sock_xy(0, min(rows))[1] + 4;
+    y0 = sock_xy(0, max(rows))[1] - 4;
+    assert(y0 > uwp_body_h / 2 - uwp_ear_top_from_top + 1, "the deck's walls would hit the mounting ears");
+    difference() {
+        union() {
+            intersection() {
+                collar(posts = false);
+                translate([-34, -35, 0]) cube([68, 80, mount_z]);
+            }
+            for (sx = [-1, 1]) translate([sx > 0 ? xi : -xi - 2, y0, collar_z0])
+                cube([2, y1 - y0, snap_deck_z + snap_deck_t - collar_z0]);
+            translate([-xi - 2, y0, snap_deck_z]) cube([2 * xi + 4, y1 - y0, snap_deck_t]);
+        }
+        for (u = used) let (p = sock_xy(u[0], u[1])) {
+            translate([p[0], p[1], snap_deck_z - eps]) cylinder(d = snap_hole_d, h = snap_deck_t + 2 * eps, $fn = 24);
+            translate([p[0], p[1], snap_deck_z + snap_deck_t - 0.6]) cylinder(d1 = snap_hole_d, d2 = snap_hole_d + 1.2, h = 0.6 + eps, $fn = 24);
+        }
     }
 }
 
