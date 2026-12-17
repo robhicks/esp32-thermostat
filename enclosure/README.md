@@ -50,15 +50,15 @@ Measured (calipers):
 | `uwp_face_z` | 10.5 mm | front face above the wall, at the corners by the pins (the access door bulges slightly higher) |
 | `uwp_groove_z0`, `uwp_groove_z1`, `uwp_groove_d` | 8.7, 10.5, 1.0 mm | groove in the top and bottom edges, with a lip in front of it. Top: full width. Bottom: three 17.4 mm segments split by 2.85 mm ribs |
 | `sock_pitch` | 5.0 mm | thermostat pins: 8 per column, 36.0 outside top to bottom minus one pin = 35.0 (rough; the plate's holes span 35.8) |
+| `sock_top_from_top` | 5.3 mm | top socket's center down to the top edge of the terminal body (not the screw tab), on the plate. The earlier 6.7 estimate put `snap_test`'s pins 1.4 mm low |
 
 The model copies the **thermostat's pins** rather than the plate's holes, because the pins are known to
-fit. The pin column is centered on the plate's hole column.
+fit. The top socket's position comes from the plate itself, and step 5 of the fit test confirms it.
 
-Still estimated from the photos, and checked by the fit test (`sock_top_from_top` by step 5):
+Still estimated from the photos:
 
 | Parameter | What to measure |
 |---|---|
-| `sock_top_from_top` | Top socket's center down to the top edge of the terminal body (not the screw tab). Now 6.7. |
 | `sock_d` | Socket hole diameter at the face |
 | `uwp_tab_h` | Top screw tab height (now 11) |
 

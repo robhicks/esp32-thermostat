@@ -64,7 +64,7 @@ sock_dx = 44.4;  // thermostat pins, left to right: 45.4 outside-to-outside minu
 // Vertical pitch between sockets in a column (mm)
 sock_pitch = 5.0;  // 36.0 outside top-to-bottom minus 1.0, / 7 (plain numbers only: design.py parses this file)
 // Top socket center, measured down from the top of the terminal body (mm)
-sock_top_from_top = 6.7;  // pin column centered on the holes: 6.3 + (35.8 - 35.0) / 2
+sock_top_from_top = 5.3;  // measured on the plate (the old 6.7 estimate put snap_test's pins 1.4 mm low)
 // Socket hole diameter at the plate face (mm)
 sock_d = 1.6;
 // Diameter of the pins you will use (match a Honeywell thermostat pin) (mm)
