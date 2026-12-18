@@ -4,18 +4,41 @@
 
 Parts with no row in lcsc.csv are left out: the UWP pins (P*) are hand-soldered and the
 mounting holes aren't parts. DNP parts are already missing from the position file.
+
+JLCPCB places each part with its own (EasyEDA) footprint, which for some packages is turned
+or has its origin elsewhere than KiCad's. lcsc.csv corrects for that per part:
+  JLC rot     degrees counterclockwise added to KiCad's rotation
+  JLC offset  "x y" in mm, from KiCad's footprint origin to JLCPCB's, in the footprint's own
+              frame (X right, Y up, before rotation)
+The values come from comparing each KiCad footprint's pads with the EasyEDA footprint of
+its LCSC part (see the PCB README, *Ordering*).
 """
 
 import csv
+import math
 import pathlib
 import sys
 
 pos_path, map_path, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
 
 lcsc = {}
+fix = {}  # ref -> (rotation to add, (dx, dy) in the footprint frame)
 for row in csv.DictReader(map_path.open()):
+    off = tuple(float(v) for v in row["JLC offset"].split()) or (0.0, 0.0)
     for ref in row["Refs"].split():
         lcsc[ref] = row["LCSC"]
+        fix[ref] = (float(row["JLC rot"] or 0), off)
+
+
+def jlc_place(p):
+    """KiCad position-file row -> JLCPCB's x, y (mm) and rotation (degrees, -180 < r <= 180)."""
+    rot = float(p["Rot"])
+    add, (dx, dy) = fix[p["Ref"]]
+    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    x, y = float(p["PosX"]) + dx * c - dy * s, float(p["PosY"]) + dx * s + dy * c
+    r = (rot + add) % 360
+    return x, y, r - 360 if r > 180 else r
+
 
 parts = list(csv.DictReader(pos_path.open()))
 placed = [p for p in parts if p["Ref"] in lcsc]
@@ -25,8 +48,8 @@ with (out / "cpl-jlcpcb.csv").open("w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for p in placed:
-        w.writerow([p["Ref"], f"{float(p['PosX']):.4f}mm", f"{float(p['PosY']):.4f}mm",
-                    "Top" if p["Side"] == "top" else "Bottom", f"{float(p['Rot']):.1f}"])
+        x, y, r = jlc_place(p)
+        w.writerow([p["Ref"], f"{x:.4f}mm", f"{y:.4f}mm", "Top" if p["Side"] == "top" else "Bottom", f"{r:.1f}"])
 
 groups = {}  # one line per LCSC part; the first value text names it
 for p in placed:

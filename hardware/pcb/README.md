@@ -15,7 +15,7 @@ Open `thermostat.kicad_pro` in KiCad 10.
 | Schematic: 65 parts, ERC clean, KiCad's netlist checked against `tools/design.py` net by net | Review the routing in KiCad before ordering (see *Routing* below) |
 | PCB: footprints placed and linked to the schematic, outline, sensor-island slot, mounting holes, GND pours, antenna keep-out | |
 | **Routed**: buck and sensor island by hand, the rest by Freerouting, GND by pours and 132 stitching vias. UWP pins at the measured 5.3 mm top offset, 44.4 mm columns, 5.0 mm pitch: the fit test passed on a real UWP plate on 2026-12-18 (`snap_test` pins seated in all five sockets, continuity to each terminal screw) | |
-| DRC: 0 errors, 0 unconnected, schematic parity 0, ERC clean. Datasheet check done (see below), no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Check part rotations in JLCPCB's placement preview when ordering (see *Ordering*) |
+| DRC: 0 errors, 0 unconnected, schematic parity 0, ERC clean. Datasheet check done (see below), no silkscreen warnings. One expected notice: U2 differs from the library copy (its outline is trimmed back from the board edge) | Glance over JLCPCB's placement preview when ordering; the rotations are already corrected (see *Ordering*) |
 | Net classes and custom rules for the 24VAC nets | |
 | **Fab outputs** in `fab/`: Gerbers + drill zip, JLCPCB BOM and CPL, LCSC parts chosen in `lcsc.csv` | |
 
@@ -97,10 +97,28 @@ file from the board's bottom-left corner:
 | C4, C10 | 1 µF 16 V X7R | 1 µF 50 V X5R (C15849) | basic part, no setup fee |
 | C6, C7, C8 | 22 / 10 µF 10 V X5R | 25 V X5R (C45783, C15850) | basic parts |
 
+**Rotations (checked 2026-12-18).** JLCPCB places each part with the EasyEDA footprint of its LCSC
+part, and some of those are turned, numbered or centered differently from KiCad's. Each KiCad
+footprint's pads were compared with the EasyEDA footprint's. Where they differ, the `JLC rot` and
+`JLC offset` columns of `lcsc.csv` correct the CPL, and `tools/jlc_files.py` applies them:
+
+| Part | Correction | Why |
+|---|---|---|
+| K1–K4 (TLP3546A) | −90° | EasyEDA's SMD-6 has its pins along the top and bottom edges, KiCad's along the sides |
+| U1 (LMR36510) | −90° | same for the 8-pin SOP |
+| U3 (USBLC6) | −90° | same for SOT-23-6 |
+| D2 (ABS10) | 180° | EasyEDA numbers the bridge 1/2 = AC, 3 = +, 4 = −; KiCad's footprint numbers it 1 = +, 2 = −, 3/4 = AC. Uncorrected, + and − would be swapped |
+| J1 (USB4105) | origin 1.32 mm toward the pins | EasyEDA's origin is the body center, KiCad's is not |
+
+With the corrections, every EasyEDA pad lands within 0.3 mm of its board pad. The exceptions are
+U2's central ground pads, which are tiled differently, and an exposed pad under U4 that EasyEDA's
+footprint has and the KiCad footprint doesn't. The diodes, the LED and C1 match polarity by
+symbol pin name (K = pin 1, + = pin 1), and the switches are symmetric. The chip resistors and
+capacitors other than C2 weren't compared (EasyEDA rate-limited the lookups), but they're unpolarized
+two-pad parts. Still glance over JLCPCB's placement preview: pin 1 and polarity marks should sit on
+the silkscreen's.
+
 When ordering:
-- **Check every part's rotation in JLCPCB's placement preview.** KiCad and JLCPCB disagree on the
-  zero angle for some packages, often SOT-23-6, SMA diodes, the electrolytic and the relays.
-  Line each part's pin 1 or polarity mark up with the silkscreen, and fix it in the preview.
 - **U1 (LMR36510) had only 46 in stock.** Order soon, or pre-order it through JLCPCB's parts
   library.
 - **P1–P7 (UWP pins) are not assembled.** They're through-hole pins you solder in yourself.
