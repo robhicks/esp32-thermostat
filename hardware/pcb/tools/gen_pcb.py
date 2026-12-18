@@ -179,6 +179,7 @@ def main():
         fp.SetPosition(pt(x, y))
         fp.SetBoardOnly(True)
         fp.Reference().SetVisible(False)
+        fp.Value().SetVisible(False)  # the 20 mm footprint name would run off the board
         board.Add(fp)
 
     x0, x1, y0, y1 = outline(board)

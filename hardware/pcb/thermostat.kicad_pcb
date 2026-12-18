@@ -1069,6 +1069,7 @@
 		(property "Value" "MountingHole_2.7mm_M2.5"
 			(at 0 3.65 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "a0139c0b-25e3-4e7a-8320-ab29bf5f5550")
 			(effects
 				(font
@@ -3824,6 +3825,7 @@
 		(property "Value" "22u 10V X5R"
 			(at 0 1.68 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "889e837b-7fbf-48f0-9765-90445c72aebf")
 			(effects
 				(font
@@ -4655,6 +4657,7 @@
 		(property "Value" "MountingHole_2.7mm_M2.5"
 			(at 0 3.65 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "f84c704f-d559-43e9-ae5d-86e7b5a8e246")
 			(effects
 				(font
@@ -6684,6 +6687,7 @@
 		(property "Value" "22u 10V X5R"
 			(at 0 1.68 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "2a0cb1f1-420e-4fa4-a6cc-30bfc058307b")
 			(effects
 				(font
@@ -7937,6 +7941,7 @@
 		(property "Value" "MountingHole_2.7mm_M2.5"
 			(at 0 3.65 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "5e98544d-6344-4546-8c54-71acc81e10cf")
 			(effects
 				(font
@@ -13074,6 +13079,7 @@
 		(property "Value" "MountingHole_2.7mm_M2.5"
 			(at 0 3.65 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "97df9f4b-8693-4155-b5d8-124920cce0dd")
 			(effects
 				(font
