@@ -55,6 +55,10 @@ Measured (calipers):
 The model copies the **thermostat's pins** rather than the plate's holes, because the pins are known to
 fit. The top socket's position comes from the plate itself, and step 5 of the fit test confirms it.
 
+**Verified on the plate (2026-12-18):** a PLA `snap_test` at `sock_top_from_top` = 5.3 mm passed steps 4–6. All four
+fingers clicked and held, loose pins seated in all five sockets, and each pin had continuity to its terminal screw.
+Snap force still has to be judged on a PETG or ASA `collar`; PLA is stiffer, so don't tune `snap_angle` or `snap_t` from it.
+
 Still estimated from the photos:
 
 | Parameter | What to measure |
